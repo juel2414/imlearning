@@ -177,6 +177,8 @@ body {
 @media (max-width: 768px) {
   .detail-inner { grid-template-columns: 1fr; grid-template-areas: "info" "buy" "tabs"; }
   .purchase-card { position: static; }
+  /* 손가락으로는 끌어다 놓을 수 없으니 그 말은 뺀다 */
+  .note-hint-drag { display: none; }
 }
 
 /* ── Vimeo 강의 플레이어 (한양사이버대 스타일 2열 레이아웃) ── */
@@ -567,13 +569,23 @@ body {
 .note-file-zone { border:2px dashed rgba(0,0,0,.15); border-radius:10px; padding:20px; text-align:center; font-size:13px; color:#aaa; cursor:pointer; margin-top:4px; transition:border-color .15s; }
 .note-file-zone:hover { border-color:var(--green); color:var(--green); }
 .note-file-zone.has-file { border-color:var(--green); background:#f0faf5; color:#1e7a54; }
+/* 파일을 끌고 오는 동안. 어디에 놓아야 하는지 보이게 한다 */
+.note-file-zone.is-drag { border-color:var(--green); border-style:solid; background:#eaf7f0; color:#1e7a54; }
+.note-file-hint { font-size:11px; color:#bbb; margin-top:6px; }
+/* 안내 줄이 사라져도 칸 높이가 안 바뀌게 못박아 둔다. 안 그러면 끌고 오는
+   동안 칸이 쪼그라들어 놓으려던 자리가 커서 밑에서 달아난다. */
+.note-file-zone { min-height:62px; box-sizing:border-box; }
+.note-file-zone.has-file .note-file-hint { visibility:hidden; }
 .note-modal-footer { margin-top:16px; display:flex; gap:8px; justify-content:flex-end; }
 .note-cancel-btn { padding:9px 20px; background:none; border:1px solid rgba(0,0,0,.12); border-radius:8px; font-size:13px; cursor:pointer; font-family:inherit; }
 .note-ok-btn { padding:9px 24px; background:var(--green); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
 .note-ok-btn:disabled { opacity:.5; cursor:not-allowed; }
 /* 노트 제출 탭 */
 .note-section-title { font-size:15px; font-weight:800; margin:0 0 14px; color:var(--black); }
-.note-list-item { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid rgba(0,0,0,.07); border-radius:10px; margin-bottom:8px; }
+.note-list-item { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid rgba(0,0,0,.07); border-radius:10px; margin-bottom:8px; transition:border-color .15s, background .15s; }
+/* 아직 낼 것이 남은 줄만 누를 수 있다. 눌리는 줄이라는 티를 낸다 */
+.note-list-item.is-clickable { cursor:pointer; }
+.note-list-item.is-clickable:hover { border-color:var(--green); background:#f7fcfa; }
 .note-list-item-info { flex:1; min-width:0; }
 .note-list-item-title { font-size:13px; font-weight:700; color:var(--black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .note-list-item-meta { font-size:11px; color:var(--gray-500); margin-top:2px; }
@@ -863,8 +875,12 @@ body {
 </footer>
 
 <!-- 노트 제출 모달 -->
-<div id="note-modal" onclick="noteModalBgClick(event)">
-  <div class="note-modal-box" id="note-modal-box">
+<!-- 상자를 살짝 빗나가 놓아도 브라우저가 그 파일로 넘어가 버리지 않게,
+     덮개에도 같은 처리를 건다. 쓰던 노트가 날아가면 안 된다. -->
+<div id="note-modal" onclick="noteModalBgClick(event)"
+     ondragover="noteDragOver(event)" ondragleave="noteDragLeave(event)" ondrop="noteDrop(event)">
+  <div class="note-modal-box" id="note-modal-box"
+       ondragover="noteDragOver(event)" ondragleave="noteDragLeave(event)" ondrop="noteDrop(event)">
     <button class="note-modal-close" onclick="closeNoteModal()">✕</button>
     <div class="note-modal-title" id="note-modal-title">강의 노트 제출</div>
     <div class="note-modal-sub" id="note-modal-sub"></div>
@@ -877,6 +893,7 @@ body {
       <div class="note-file-zone" id="note-file-zone" onclick="document.getElementById('note-file-input').click()">
         <input type="file" id="note-file-input" style="display:none;" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.webp" onchange="onNoteFileChange(this)">
         <div id="note-file-label">클릭하여 파일 선택</div>
+        <div class="note-file-hint" id="note-file-hint"><span class="note-hint-drag">끌어다 놓거나, </span>이미지는 붙여넣어도 됩니다</div>
       </div>
     </div>
     <div id="note-modal-status" style="margin-top:12px;font-size:13px;display:none;"></div>
@@ -3160,19 +3177,134 @@ function openReadingNoteModal(weekNum, textbookId, textbookTitle, chapterId, cha
   document.getElementById('note-modal').classList.add('open');
 }
 
+/* ── 파일 첨부 ────────────────────────────────────────────────────────
+   들어오는 길이 셋이다 — 눌러서 고르기, 끌어다 놓기, 붙여넣기.
+   셋 다 setNoteFile 한 군데로 모은다. 그래야 형식과 크기를 한 자리에서만
+   따지면 된다. 고르기 창은 accept 가 걸러 주지만 끌어다 놓기와 붙여넣기는
+   아무것이나 들어오므로 여기서 막지 않으면 업로드까지 갔다가 터진다. */
+
+const NOTE_FILE_MAX = 20 * 1024 * 1024;
+const NOTE_FILE_EXT = ['pdf','doc','docx','txt','png','jpg','jpeg','gif','webp'];
+
+function noteFileSize(n) {
+  return n > 1048576 ? (n/1048576).toFixed(1) + 'MB' : Math.round(n/1024) + 'KB';
+}
+
+function setNoteFile(file) {
+  if (!file) return;
+  // 퇴짜 놓을 때는 input 도 비운다. 안 비우면 고르기 창으로 들어온 파일이
+  // input 에 남아서, 화면에는 안 보이는 채로 제출될 때 딸려 올라간다.
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (NOTE_FILE_EXT.indexOf(ext) < 0) {
+    resetNoteFile();
+    noteFileWarn('이 형식은 올릴 수 없습니다 — PDF, Word, 이미지만 됩니다');
+    return;
+  }
+  if (file.size > NOTE_FILE_MAX) {
+    resetNoteFile();
+    noteFileWarn('파일이 너무 큽니다 (' + noteFileSize(file.size) + ') — 20MB 까지 올릴 수 있습니다');
+    return;
+  }
+  // 고른 파일을 input 에 꽂아 둔다. 제출할 때 input.files 에서 꺼내 쓰므로
+  // 어느 길로 들어왔든 같은 모양이 된다.
+  try {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('note-file-input').files = dt.files;
+  } catch (e) {
+    resetNoteFile();
+    noteFileWarn('이 브라우저에서는 끌어다 놓기가 안 됩니다. 눌러서 골라 주세요');
+    return;
+  }
+  showNoteFile(file);
+}
+
+function showNoteFile(file) {
+  document.getElementById('note-file-zone').classList.add('has-file');
+  document.getElementById('note-file-label').textContent =
+    '📎 ' + file.name + ' (' + noteFileSize(file.size) + ')';
+  const st = document.getElementById('note-modal-status');
+  if (st && st.dataset.kind === 'file') st.style.display = 'none';
+}
+
+function noteFileWarn(msg) {
+  const st = document.getElementById('note-modal-status');
+  if (!st) { alert(msg); return; }
+  st.dataset.kind = 'file';
+  st.style.cssText = 'display:block;color:#c0392b;';
+  st.textContent = msg;
+}
+
 function resetNoteFile() {
   const zone = document.getElementById('note-file-zone');
   const inp  = document.getElementById('note-file-input');
   if (inp) inp.value = '';
-  zone.classList.remove('has-file');
+  zone.classList.remove('has-file', 'is-drag');
   document.getElementById('note-file-label').textContent = '클릭하여 파일 선택';
 }
 
 function onNoteFileChange(input) {
   const file = input.files[0];
   if (!file) { resetNoteFile(); return; }
-  document.getElementById('note-file-zone').classList.add('has-file');
-  document.getElementById('note-file-label').textContent = '📎 ' + file.name + ' (' + (file.size > 1048576 ? (file.size/1048576).toFixed(1)+'MB' : Math.round(file.size/1024)+'KB') + ')';
+  // 고르기 창으로 들어온 것도 같은 잣대로 따진다
+  setNoteFile(file);
+}
+
+/* 끌어다 놓기 — 글자를 끌어 오는 것과 섞이지 않게 파일일 때만 가로챈다 */
+function noteHasFiles(e) {
+  const t = e.dataTransfer && e.dataTransfer.types;
+  return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0;
+}
+
+function noteDragOver(e) {
+  if (!noteHasFiles(e)) return;
+  e.preventDefault();
+  document.getElementById('note-file-zone').classList.add('is-drag');
+}
+
+function noteDragLeave(e) {
+  // 모달 안쪽 요소로 옮겨 다니는 동안에는 꺼지지 않게, 정말 밖으로 나갔는지 본다
+  const box = document.getElementById('note-modal-box');
+  if (e.relatedTarget && box.contains(e.relatedTarget)) return;
+  document.getElementById('note-file-zone').classList.remove('is-drag');
+}
+
+function noteDrop(e) {
+  if (!noteHasFiles(e)) return;
+  e.preventDefault();
+  e.stopPropagation();          // 상자와 덮개에 다 걸려 있으니 한 번만 받는다
+  document.getElementById('note-file-zone').classList.remove('is-drag');
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) setNoteFile(f);
+}
+
+/* 붙여넣기 — 그림이 들어 있을 때만 가로챈다. 글만 들어 있으면
+   본문 칸에 그대로 붙게 둔다. 캡처한 그림은 이름이 없거나 image.png 로
+   오므로 알아볼 수 있는 이름을 붙여 준다. */
+document.addEventListener('paste', function (e) {
+  const modal = document.getElementById('note-modal');
+  if (!modal || !modal.classList.contains('open')) return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].kind !== 'file') continue;
+    const f = items[i].getAsFile();
+    if (!f || f.type.indexOf('image/') !== 0) continue;
+    e.preventDefault();
+    setNoteFile(noteNameImage(f));
+    return;
+  }
+});
+
+function noteNameImage(f) {
+  if (f.name && f.name !== 'image.png' && /\.[a-z0-9]+$/i.test(f.name)) return f;
+  const ext = (f.type.split('/')[1] || 'png').toLowerCase().replace('jpeg', 'jpg');
+  const name = '붙여넣은-이미지-' + Date.now() + '.' + ext;
+  try {
+    return new File([f], name, { type: f.type });
+  } catch (e) {
+    return f;   // 옛 브라우저. 이름은 못 바꿔도 올리는 것은 된다
+  }
 }
 
 function closeNoteModal() {
@@ -3297,14 +3429,17 @@ async function renderNotesTab() {
       const badgeCls = s.status === 'approved' ? 'approved' : s.status === 'rejected' ? 'rejected' : 'pending';
       const badgeTxt = s.status === 'approved' ? '✅ 승인' : s.status === 'rejected' ? '❌ 반려' : '⏳ 검토 중';
       const date = new Date(s.created_at).toLocaleDateString('ko-KR');
-      html += `<div class="note-list-item">
+      // 독서 노트 줄과 같은 생김새이니 누르는 법도 같아야 한다
+      const canSubmit = s.status === 'pending' || s.status === 'rejected';
+      const open = `openLectureNoteModal(${s.lesson_num}, '${esc(s.lesson_id)}', '${esc(s.lesson_title||'')}')`;
+      html += `<div class="note-list-item${canSubmit ? ' is-clickable' : ''}"${canSubmit ? ` onclick="${open}"` : ''}>
         <div class="note-list-item-info">
           <div class="note-list-item-title">${esc(s.lesson_num + '강. ' + (s.lesson_title||''))}</div>
           <div class="note-list-item-meta">${date}${s.note_text ? ' · 텍스트' : ''}${s.file_name ? ' · ' + esc(s.file_name) : ''}${s.admin_note ? ' · 관리자 메모: ' + esc(s.admin_note) : ''}</div>
         </div>
         <span class="note-badge ${badgeCls}">${badgeTxt}</span>
-        ${s.status === 'pending' || s.status === 'rejected'
-          ? `<button class="note-submit-btn" onclick="openLectureNoteModal(${s.lesson_num}, '${esc(s.lesson_id)}', '${esc(s.lesson_title||'')}')">${s.status === 'rejected' ? '다시 제출' : '수정'}</button>`
+        ${canSubmit
+          ? `<button class="note-submit-btn" onclick="event.stopPropagation();${open}">${s.status === 'rejected' ? '다시 제출' : '수정'}</button>`
           : ''}
       </div>`;
     });
@@ -3344,14 +3479,18 @@ async function renderNotesTab() {
           const bc  = s2 ? (s2.status === 'approved' ? 'approved' : s2.status === 'rejected' ? 'rejected' : 'pending') : '';
           const bt  = s2 ? (s2.status === 'approved' ? '✅ 승인' : s2.status === 'rejected' ? '❌ 반려' : '⏳ 검토 중') : '';
           const dt  = s2 ? new Date(s2.created_at).toLocaleDateString('ko-KR') : '';
-          return `<div class="note-list-item">
+          // 작은 버튼만 겨냥하기 번거로우니 줄 아무 데나 눌러도 열리게 한다.
+          // 승인된 줄은 더 낼 것이 없으므로 누를 수 없다 — 버튼도 그때는 없다.
+          const canSubmit = !s2 || s2.status === 'pending' || s2.status === 'rejected';
+          const open = `openReadingNoteModal(${Number(wk)}, ${tb.id}, '${esc(tb.title)}', ${chId === null ? 'null' : chId}, ${chNo === null ? 'null' : chNo}, '${esc(label)}')`;
+          return `<div class="note-list-item${canSubmit ? ' is-clickable' : ''}"${canSubmit ? ` onclick="${open}"` : ''}>
             <div class="note-list-item-info">
               <div class="note-list-item-title">${esc(label)}</div>
               ${s2 ? `<div class="note-list-item-meta">${dt}${s2.note_text?' · 텍스트':''}${s2.file_name?' · '+esc(s2.file_name):''}${s2.admin_note?' · 관리자 메모: '+esc(s2.admin_note):''}</div>` : ''}
             </div>
             ${s2 ? `<span class="note-badge ${bc}">${bt}</span>` : ''}
-            ${!s2 || s2.status === 'pending' || s2.status === 'rejected'
-              ? `<button class="note-submit-btn${s2 && s2.status === 'pending' ? ' submitted' : ''}" onclick="openReadingNoteModal(${Number(wk)}, ${tb.id}, '${esc(tb.title)}', ${chId === null ? 'null' : chId}, ${chNo === null ? 'null' : chNo}, '${esc(label)}')">${!s2 ? '📝 제출' : s2.status === 'rejected' ? '다시 제출' : '수정'}</button>`
+            ${canSubmit
+              ? `<button class="note-submit-btn${s2 && s2.status === 'pending' ? ' submitted' : ''}" onclick="event.stopPropagation();${open}">${!s2 ? '📝 제출' : s2.status === 'rejected' ? '다시 제출' : '수정'}</button>`
               : ''}
           </div>`;
         };
