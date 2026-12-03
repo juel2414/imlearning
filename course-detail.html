@@ -56,9 +56,13 @@ body {
 .curriculum-item:last-child { border-bottom: none; }
 .curriculum-item:hover { background: #f5faf7; }
 .curriculum-item-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.curr-note-btn { padding:3px 9px; font-size:11px; font-weight:700; border-radius:6px; cursor:pointer;
+/* 노트 버튼은 그려만 두고 수강 여부가 밝혀진 뒤에 보인다.
+   커리큘럼은 로그인·수강 확인보다 먼저 그려지기 때문이다. 그릴 때
+   수강 여부를 따지면 그 시점에는 늘 '아직 모름'이라 버튼이 안 생긴다. */
+.curr-note-btn { display:none; padding:3px 9px; font-size:11px; font-weight:700; border-radius:6px; cursor:pointer;
   border:1.5px solid var(--green,#2D9B6F); background:#fff; color:var(--green,#2D9B6F); font-family:inherit;
   white-space:nowrap; margin-right:6px; }
+body.is-enrolled .curr-note-btn { display:inline-block; }
 .curr-note-btn:hover { background:var(--green,#2D9B6F); color:#fff; }
 .curr-note-btn.done    { border-color:transparent; background:#eaf7f1; color:#1e7a54; }
 .curr-note-btn.pending { border-color:transparent; background:#fef6db; color:#8a6100; }
@@ -1638,6 +1642,8 @@ async function loadCourse() {
         document.body.appendChild(badge);
       }
     }
+    // 수강 여부가 이제 밝혀졌다. 먼저 그려 둔 노트 버튼을 여기서 보인다.
+    document.body.classList.toggle('is-enrolled', isEnrolled);
     if (!isEnrolled) checkUserCoupons(course.id);
     if (isEnrolled) await fillLessonVideoUrls(course.id);
     await loadProgress(user.id, course.id);
@@ -2362,7 +2368,7 @@ async function loadCurriculum(courseId) {
             ${l.duration_seconds ? `<span class="curriculum-duration">${fmtDuration(l.duration_seconds)}</span>` : ''}
           </div>
           <span class="curriculum-item-meta">
-            ${isEnrolled && needsNote
+            ${needsNote
               ? `<button class="curr-note-btn" data-note-btn="${l.num}" onclick="event.stopPropagation();onCurrNoteClick(${l.num},'${safe}')">📝 노트</button>`
               : ''}
             ${l.is_free_preview ? '<span class="curriculum-lock preview-slot" style="font-size:11px;color:var(--green-dark);font-weight:600;">미리보기</span>' : '<span class="curriculum-lock"><img src="icons/lock-closed.svg" alt="" style="width:0.9em;height:0.9em;vertical-align:-0.1em;display:inline-block;opacity:.4;"></span>'}
