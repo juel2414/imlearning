@@ -201,6 +201,55 @@ table.gc-grid thead th { background:#f4f6f7; font-size:12px; font-weight:800; co
 .gc-legend span { display:inline-flex; align-items:center; gap:5px; }
 .gc-legend i { width:11px; height:11px; border-radius:3px; display:inline-block; }
 
+/* ── 노트 제출 ───────────────────────────────────────────────────
+   낼 것이 남은 칸만 누를 수 있다. 승인된 칸과 남의 골카드는 못 누른다. */
+.gc-item.is-click { cursor:pointer; }
+.gc-item.is-click:hover { background:#eaf7f0; }
+.gc-item.is-click .nm { text-decoration:underline; text-decoration-color:rgba(45,155,111,.4); text-underline-offset:2px; }
+.gc-book-cta { margin-top:4px; background:#f0faf5; border:1px solid rgba(45,155,111,.3); color:#1a5c3a;
+  border-radius:6px; padding:3px 8px; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit; }
+.gc-note-cta { margin-left:6px; background:#f0faf5; border:1px solid rgba(45,155,111,.3); color:#1a5c3a;
+  border-radius:6px; padding:4px 9px; font-size:11px; font-weight:800; cursor:pointer; font-family:inherit; }
+.gc-book-cta:hover, .gc-note-cta:hover { background:#e2f4ea; border-color:var(--green); }
+
+/* 제출 창 — 강좌 상세의 노트 제출 창과 같은 생김새를 쓴다 */
+#note-modal, #gc-ch-modal { display:none; position:fixed; inset:0; z-index:10000;
+  background:rgba(0,0,0,.5); align-items:center; justify-content:center; padding:16px; }
+#note-modal.open, #gc-ch-modal.open { display:flex; }
+.note-modal-box { background:#fff; border-radius:16px; padding:28px; width:100%; max-width:520px;
+  max-height:86vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+.note-modal-title { font-size:16px; font-weight:800; margin-bottom:4px; color:#111; }
+.note-modal-sub { font-size:12px; color:var(--gray-500); margin-bottom:16px; line-height:1.5; }
+.note-modal-close { float:right; background:none; border:none; font-size:20px; color:#aaa; cursor:pointer; margin-top:-4px; }
+.note-field label { display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--gray-700); }
+.note-field textarea { width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid rgba(0,0,0,.1);
+  border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; min-height:120px; }
+.note-field textarea:focus { outline:none; border-color:var(--green); }
+.note-file-zone { border:2px dashed rgba(0,0,0,.15); border-radius:10px; padding:20px; text-align:center;
+  font-size:13px; color:#aaa; cursor:pointer; margin-top:4px; transition:border-color .15s;
+  min-height:62px; box-sizing:border-box; }
+.note-file-zone:hover { border-color:var(--green); color:var(--green); }
+.note-file-zone.has-file { border-color:var(--green); background:#f0faf5; color:#1e7a54; }
+/* 파일을 끌고 오는 동안. 어디에 놓아야 하는지 보이게 한다 */
+.note-file-zone.is-drag { border-color:var(--green); border-style:solid; background:#eaf7f0; color:#1e7a54; }
+.note-file-hint { font-size:11px; color:#bbb; margin-top:6px; }
+.note-file-zone.has-file .note-file-hint { visibility:hidden; }
+.note-modal-footer { margin-top:16px; display:flex; gap:8px; justify-content:flex-end; }
+.note-cancel-btn { padding:9px 20px; background:none; border:1px solid rgba(0,0,0,.12); border-radius:8px;
+  font-size:13px; cursor:pointer; font-family:inherit; }
+.note-ok-btn { padding:9px 24px; background:var(--green); color:#fff; border:none; border-radius:8px;
+  font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+.note-ok-btn:disabled { opacity:.5; cursor:not-allowed; }
+
+/* 장 고르기 */
+.gc-ch-row { display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box; text-align:left;
+  background:#fff; border:1px solid rgba(0,0,0,.08); border-radius:10px; padding:10px 12px; margin-bottom:6px;
+  font-size:13px; font-family:inherit; color:#222; cursor:pointer; }
+.gc-ch-row:hover { border-color:var(--green); background:#f7fcfa; }
+.gc-ch-row[disabled] { cursor:default; color:#9aa0a6; background:#fafafa; }
+.gc-ch-row[disabled]:hover { border-color:rgba(0,0,0,.08); background:#fafafa; }
+.gc-ch-row b { flex:1; min-width:0; font-weight:600; }
+
 .gc-detail-toggle { margin:20px 0 12px; }
 .gc-detail-toggle button { background:#f4f6f7; border:1px solid rgba(0,0,0,.09); border-radius:8px;
   padding:9px 16px; font-size:13px; font-weight:700; color:#333; cursor:pointer; font-family:inherit; }
@@ -210,6 +259,8 @@ table.gc-grid thead th { background:#f4f6f7; font-size:12px; font-weight:800; co
 @media print {
   .gc-detail-toggle { display:none; }
   #gc-body { display:block !important; }
+  /* 종이에서는 누를 수가 없다 */
+  #note-modal, #gc-ch-modal, .gc-book-cta, .gc-note-cta { display:none !important; }
 }
 
 /* 필독서 컬럼 */
@@ -338,6 +389,9 @@ table.gc-grid thead th { background:#f4f6f7; font-size:12px; font-weight:800; co
 
 @media (max-width: 640px) {
   .gc-stat-card { min-width: 120px; }
+  .note-modal-box { padding:20px; }
+  /* 손가락으로는 끌어다 놓을 수 없다 */
+  .note-hint-drag { display:none; }
   /* 좁은 화면에서는 표를 가로 스크롤한다 (행 구조를 깨지 않는 편이 읽기 쉽다) */
   .gc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .gc-table { min-width: 620px; }
@@ -394,6 +448,45 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
   <div id="gc-body" hidden><div class="gc-loading">불러오는 중...</div></div>
 </div>
 
+<!-- 노트 제출 창.
+     강좌 상세의 제출 창과 같은 모양이고, 같은 submissions 테이블에 쌓인다.
+     이 쪽 스크립트는 즉시실행 함수 안에 들어 있어 onclick 을 쓸 수 없다 —
+     아래 버튼들은 전부 스크립트에서 손으로 매단다. -->
+<div id="note-modal">
+  <div class="note-modal-box" id="note-modal-box">
+    <button class="note-modal-close" id="note-close-x" type="button">✕</button>
+    <div class="note-modal-title" id="note-modal-title">강의 노트 제출</div>
+    <div class="note-modal-sub" id="note-modal-sub"></div>
+    <div class="note-field" style="margin-bottom:12px;">
+      <label>노트 내용 <span style="color:#aaa;font-weight:400;">(선택)</span></label>
+      <textarea id="note-text-input" placeholder="이 강의에서 배운 핵심 내용, 묵상, 적용점을 작성해주세요..."></textarea>
+    </div>
+    <div class="note-field">
+      <label>파일 첨부 <span style="color:#aaa;font-weight:400;">(선택 · 최대 20MB · PDF, Word, 이미지)</span></label>
+      <div class="note-file-zone" id="note-file-zone">
+        <input type="file" id="note-file-input" style="display:none;" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.webp">
+        <div id="note-file-label">클릭하여 파일 선택</div>
+        <div class="note-file-hint" id="note-file-hint"><span class="note-hint-drag">끌어다 놓거나, </span>이미지는 붙여넣어도 됩니다</div>
+      </div>
+    </div>
+    <div id="note-modal-status" style="margin-top:12px;font-size:13px;display:none;"></div>
+    <div class="note-modal-footer">
+      <button class="note-cancel-btn" id="note-cancel-btn" type="button">취소</button>
+      <button class="note-ok-btn" id="note-ok-btn" type="button">제출하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 장이 여러 개인 필독서는 어느 장을 낼지 먼저 고른다 -->
+<div id="gc-ch-modal">
+  <div class="note-modal-box" style="max-width:460px;">
+    <button class="note-modal-close" id="gc-ch-close" type="button">✕</button>
+    <div class="note-modal-title">독서 노트 — 장 고르기</div>
+    <div class="note-modal-sub" id="gc-ch-sub"></div>
+    <div id="gc-ch-list"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-client.js?v=3"></script>
 <script>
@@ -428,6 +521,9 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
   const isAdmin = (myRole === 'admin' || myRole === 'super_admin');
   if (VIEW_USER && !isAdmin) { showError('⚠️ 다른 회원의 골카드는 관리자만 열람할 수 있습니다.'); return; }
   const TARGET_ID = (VIEW_USER && isAdmin) ? VIEW_USER : user.id;
+  // 노트는 자기 골카드에서만 낼 수 있다. 관리자가 남의 골카드를 열어 본
+  // 경우에는 제출 장치를 아예 그리지 않는다 (남의 이름으로 낼 일은 없다).
+  const CAN_SUBMIT = (TARGET_ID === user.id);
 
   // ── 강좌 정보 ──
   const { data: course } = await supabaseClient
@@ -491,44 +587,65 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
       .order('sort_order'),
     supabaseClient
       .from('course_textbooks')
-      .select('week_number, textbooks(id, title, textbook_chapters(id))')
+      .select('week_number, textbooks(id, title, textbook_chapters(id, chapter_no, title))')
       .eq('course_id', COURSE_ID)
       .order('week_number'),
     supabaseClient
       .from('submissions')
-      .select('lesson_id, textbook_id, chapter_id, type, status')
+      .select('*')
       .eq('user_id', TARGET_ID)
       .eq('course_id', COURSE_ID)
   ]);
 
   const lessons = lessonsRes.data || [];
   const textbooks = textbooksRes.data || [];
-  const submissions = submissionsRes.data || [];
 
   // ── 제출 현황 맵 ──
   // 강의 노트의 lesson_id 는 'lesson-<강의번호>' 형식으로 저장된다 (강좌 상세 제출 화면 기준).
   // lessons.id(내부 PK)와는 다른 값이므로 sort_order 로 맞춰서 찾는다.
+  // 노트를 내면 현황이 달라지므로, 한 번 만들고 끝내지 않고 다시 만들 수 있게 둔다.
   const lectureKey = l => 'lesson-' + l.sort_order;
-  const lectureMap = {};
-  submissions.filter(s => s.type === 'lecture').forEach(s => {
-    if (s.lesson_id) lectureMap[s.lesson_id] = s.status;
-  });
-  // reading: textbook_id → status
-  // 교재별 { 승인 챕터 수, 제출 챕터 수, 대표 상태 } 를 만든다.
+  let subMap = {};        // 강좌 상세와 같은 열쇠 — 'lecture-<lesson_id>', 'reading-<교재>-<주차>[-<장>]'
+  let lectureMap = {};    // lesson_id → status
+  let readingMap = {};    // textbook_id → 대표 status
+  let readingCount = {};  // textbook_id → { 승인, 대기, 반려 } 장 수
+
+  function readingKey(tbId, wk, chId) {
+    const base = 'reading-' + tbId + '-' + (wk || '');
+    return chId ? base + '-' + chId : base;
+  }
+
   // 챕터가 없는 교재는 종전처럼 책 한 권이 곧 한 건이다.
-  const readingMap = {};
-  const readingCount = {};
-  submissions.filter(s => s.type === 'reading').forEach(s => {
-    if (!s.textbook_id) return;
-    const c = readingCount[s.textbook_id] || (readingCount[s.textbook_id] = { approved: 0, pending: 0, rejected: 0 });
-    if (s.status === 'approved') c.approved++;
-    else if (s.status === 'rejected') c.rejected++;
-    else c.pending++;
-  });
-  Object.keys(readingCount).forEach(id => {
-    const c = readingCount[id];
-    readingMap[id] = c.approved ? 'approved' : c.rejected ? 'rejected' : 'pending';
-  });
+  function buildMaps(rows) {
+    subMap = {}; lectureMap = {}; readingMap = {}; readingCount = {};
+    rows.forEach(s => {
+      if (s.type === 'lecture') {
+        if (!s.lesson_id) return;
+        subMap['lecture-' + s.lesson_id] = s;
+        lectureMap[s.lesson_id] = s.status;
+      } else if (s.type === 'reading') {
+        if (!s.textbook_id) return;
+        subMap[readingKey(s.textbook_id, s.week_number, s.chapter_id)] = s;
+        const c = readingCount[s.textbook_id] || (readingCount[s.textbook_id] = { approved: 0, pending: 0, rejected: 0 });
+        if (s.status === 'approved') c.approved++;
+        else if (s.status === 'rejected') c.rejected++;
+        else c.pending++;
+      }
+    });
+    Object.keys(readingCount).forEach(id => {
+      const c = readingCount[id];
+      readingMap[id] = c.approved ? 'approved' : c.rejected ? 'rejected' : 'pending';
+    });
+  }
+
+  async function reloadSubmissions() {
+    const { data } = await supabaseClient
+      .from('submissions').select('*')
+      .eq('user_id', TARGET_ID).eq('course_id', COURSE_ID);
+    buildMaps(data || []);
+  }
+
+  buildMaps(submissionsRes.data || []);
 
   // ── 교재 맵: week_number → {id, title} ──
   const bookMap = {};
@@ -547,6 +664,29 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
     }
     sectionMap[key].lessons.push(l);
   });
+
+  // 강의 번호로 강의를 되찾는다 (제출 창 제목에 쓴다)
+  const lessonByNum = {};
+  lessons.forEach(l => { lessonByNum[l.sort_order] = l; });
+
+  // 승인되어야 비로소 '완료'다. 제출만 한 상태는 '승인 대기중'.
+  function statusLabel(status) {
+    if (status === 'approved') return { cls: 'badge-approved', text: '✓ 완료' };
+    if (status === 'pending')  return { cls: 'badge-pending',  text: '⏳ 승인 대기중' };
+    if (status === 'rejected') return { cls: 'badge-rejected', text: '✗ 반려 — 재제출 필요' };
+    return { cls: 'badge-none', text: '— 미제출' };
+  }
+
+  // 제출 버튼에 쓸 말
+  function ctaLabel(status) {
+    if (status === 'rejected') return '다시 제출';
+    if (status === 'pending')  return '수정';
+    return '📝 제출';
+  }
+
+  // 노트를 하나 내면 숫자·막대·표가 모두 달라진다. 손댄 자리만 고치지 않고
+  // 통째로 다시 그린다 (강의 목록과 교재는 변하지 않으니 그대로 쓴다).
+  function render() {
 
   // ── 통계 계산 ──
   let approved = 0, pending = 0, rejected = 0, noneCount = 0;
@@ -573,14 +713,6 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
   }
 
   // ── HTML 빌드 ──
-  // 승인되어야 비로소 '완료'다. 제출만 한 상태는 '승인 대기중'.
-  function statusLabel(status) {
-    if (status === 'approved') return { cls: 'badge-approved', text: '✓ 완료' };
-    if (status === 'pending')  return { cls: 'badge-pending',  text: '⏳ 승인 대기중' };
-    if (status === 'rejected') return { cls: 'badge-rejected', text: '✗ 반려 — 재제출 필요' };
-    return { cls: 'badge-none', text: '— 미제출' };
-  }
-
   function badgeHtml(status) {
     const s = statusLabel(status);
     return `<span class="gc-lesson-badge ${s.cls}">${s.text}</span>`;
@@ -628,10 +760,14 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
     const dayCells = DAYS.map(d => {
       const items = byDay[d];
       if (!items.length) return '<td><div class="gc-day-empty">·</div></td>';
-      const inner = items.map(it =>
-        `<div class="gc-item s-${it.st}" title="${escHtml(it.order + '강 · ' + it.full)}">
+      const inner = items.map(it => {
+        // 낼 것이 남은 칸만 누를 수 있다. 승인된 칸은 더 낼 것이 없다
+        const can = CAN_SUBMIT && it.st !== 'approved';
+        const tip = it.order + '강 · ' + it.full + (can ? ' — 눌러서 노트 제출' : '');
+        return `<div class="gc-item s-${it.st}${can ? ' is-click' : ''}"${can ? ` data-ln="${it.order}"` : ''} title="${escHtml(tip)}">
            <span class="mk">${MARK[it.st] || ''}</span><span class="nm">${escHtml(it.name)}</span>
-         </div>`).join('');
+         </div>`;
+      }).join('');
       return `<td><div class="gc-day">${inner}</div></td>`;
     }).join('');
 
@@ -641,6 +777,7 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
     const bookCell = book
       ? `<span style="color:${chTotal && chDone === chTotal ? '#2D9B6F' : '#888'};font-weight:700;">${bookMark}</span>${escHtml(book.title)}`
         + (chTotal ? `<div style="color:#98a0a6;font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums;">${chDone}/${chTotal}장</div>` : '')
+        + (CAN_SUBMIT ? `<div><button type="button" class="gc-book-cta" data-bwk="${wn}">📝 독서노트</button></div>` : '')
       : '<span style="color:#c8ccd0;">미지정</span>';
 
     return `<tr>
@@ -691,10 +828,12 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
       ? `<div class="gc-td-book-title">${escHtml(book.title)}</div>`
         + (chTot ? `<div style="font-size:11px;color:#888;margin:2px 0 4px;">${chOk}/${chTot}장 완료</div>` : '')
         + bookBadgeHtml(bookStatus)
+        + (CAN_SUBMIT ? `<div><button type="button" class="gc-book-cta" data-bwk="${wn}">📝 독서노트 제출</button></div>` : '')
       : `<span class="gc-book-none">미지정</span>`;
 
     sec.lessons.forEach((l, i) => {
-      const st = statusLabel(lectureMap[lectureKey(l)]);
+      const lst = lectureMap[lectureKey(l)];
+      const canLec = CAN_SUBMIT && lst !== 'approved';
       rows += `<tr class="${i === 0 ? 'gc-week-start' : ''}">`;
       if (i === 0) {
         rows += `<td class="gc-td-week" rowspan="${span}">
@@ -704,7 +843,9 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
       }
       rows += `<td class="gc-td-no">${l.sort_order ?? ''}</td>
                <td class="gc-td-title">${escHtml(l.title)}</td>
-               <td class="gc-td-status">${badgeHtml(lectureMap[lectureKey(l)])}</td>`;
+               <td class="gc-td-status">${badgeHtml(lst)}${canLec
+                 ? `<button type="button" class="gc-note-cta" data-ln="${l.sort_order}">${ctaLabel(lst)}</button>`
+                 : ''}</td>`;
       if (i === 0) rows += `<td class="gc-td-book" rowspan="${span}">${bookCell}</td>`;
       rows += `</tr>`;
     });
@@ -724,6 +865,342 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
          </table>
        </div>`
     : '<div class="gc-error">강의 정보를 찾을 수 없습니다.</div>';
+
+  }  // ── render 끝 ──
+
+  render();
+
+  /* ── 노트 제출 ─────────────────────────────────────────────────────
+     골카드를 보다가 그 자리에서 바로 낼 수 있게 한다. 창의 생김새와 쌓이는
+     자리는 강좌 상세의 제출 창과 같다 — submissions 한 테이블을 함께 쓴다.
+     들어오는 길이 셋이다: 한눈에 보기의 강의 칸, 상세 표의 제출 버튼,
+     필독서 칸(장이 여러 개면 어느 장인지 먼저 고른다). */
+
+  let ctx = null;   // 지금 열려 있는 창이 무엇에 대한 것인지
+
+  function openNoteModal(title, sub, existing) {
+    document.getElementById('note-modal-title').textContent = title;
+    document.getElementById('note-modal-sub').textContent = sub;
+    document.getElementById('note-text-input').value = (existing && existing.note_text) || '';
+    resetNoteFile();
+    showRejectReason(existing);
+    document.getElementById('note-modal-status').style.display = 'none';
+    const ok = document.getElementById('note-ok-btn');
+    ok.disabled = false;
+    ok.textContent = existing ? (existing.status === 'rejected' ? '다시 제출' : '수정 제출') : '제출하기';
+    document.getElementById('note-modal').classList.add('open');
+  }
+
+  // 반려된 노트를 다시 낼 때, 무엇 때문에 반려됐는지 위에 띄운다
+  function showRejectReason(existing) {
+    let box = document.getElementById('note-reject-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'note-reject-box';
+      box.style.cssText = 'background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;'
+        + 'font-size:13px;color:#991b1b;line-height:1.6;margin-bottom:10px;';
+      const sub = document.getElementById('note-modal-sub');
+      sub.parentNode.insertBefore(box, sub.nextSibling);
+    }
+    if (existing && existing.status === 'rejected') {
+      box.style.display = '';
+      box.innerHTML = '<b>↩ 반려된 노트입니다.</b> 내용을 보완해 다시 제출해 주세요.'
+        + (existing.admin_note ? '<br><span style="color:#7f1d1d;">관리자 메모: ' + escHtml(existing.admin_note) + '</span>' : '');
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  function openLectureNote(num) {
+    const l = lessonByNum[num];
+    if (!l) return;
+    const lessonId = 'lesson-' + num;
+    const existing = subMap['lecture-' + lessonId];
+    if (existing && existing.status === 'approved') { alert('이미 승인된 노트입니다. 수정할 수 없어요.'); return; }
+    ctx = { type: 'lecture', lessonNum: num, lessonId: lessonId, lessonTitle: l.title, existing: existing };
+    openNoteModal('강의 노트 제출', num + '강. ' + l.title, existing);
+  }
+
+  function openReadingNote(wk, book, ch) {
+    const existing = subMap[readingKey(book.id, wk, ch ? ch.id : null)];
+    if (existing && existing.status === 'approved') { alert('이미 승인된 노트입니다. 수정할 수 없어요.'); return; }
+    ctx = {
+      type: 'reading', weekNum: wk, textbookId: book.id, textbookTitle: book.title,
+      chapterId: ch ? ch.id : null, chapterNo: ch ? ch.chapter_no : null, existing: existing
+    };
+    openNoteModal('독서 노트 제출',
+      (wk ? wk + '주차 · ' : '') + book.title + (ch ? ' — ' + ch.chapter_no + '장. ' + (ch.title || '') : ''),
+      existing);
+  }
+
+  // 장이 등록된 교재는 장별로 낸다. 어느 장인지 먼저 고르게 한다
+  function openBookNote(wk) {
+    const book = bookMap[wk];
+    if (!book) return;
+    const chapters = (book.textbook_chapters || []).slice().sort((a, b) => a.chapter_no - b.chapter_no);
+    if (!chapters.length) { openReadingNote(wk, book, null); return; }
+    document.getElementById('gc-ch-sub').textContent = wk + '주차 · ' + book.title;
+    document.getElementById('gc-ch-list').innerHTML = chapters.map(c => {
+      const sub = subMap[readingKey(book.id, wk, c.id)];
+      const lab = statusLabel(sub ? sub.status : undefined);
+      const done = !!(sub && sub.status === 'approved');
+      return `<button type="button" class="gc-ch-row" data-chwk="${wk}" data-chid="${c.id}"${done ? ' disabled' : ''}>
+        <b>${escHtml(c.chapter_no + '장. ' + (c.title || ''))}</b>
+        <span class="gc-book-badge ${lab.cls}">${lab.text}</span>
+      </button>`;
+    }).join('');
+    document.getElementById('gc-ch-modal').classList.add('open');
+  }
+
+  function closeNoteModal() {
+    document.getElementById('note-modal').classList.remove('open');
+    ctx = null;
+  }
+
+  function closeChModal() {
+    document.getElementById('gc-ch-modal').classList.remove('open');
+  }
+
+  /* ── 파일 첨부 ──
+     들어오는 길이 셋이다 — 눌러서 고르기, 끌어다 놓기, 붙여넣기. 셋 다
+     setNoteFile 한 군데로 모은다. 고르기 창은 accept 가 걸러 주지만 끌어다
+     놓기와 붙여넣기는 아무것이나 들어오므로 여기서 막지 않으면 업로드까지
+     갔다가 터진다. */
+
+  const NOTE_FILE_MAX = 20 * 1024 * 1024;
+  const NOTE_FILE_EXT = ['pdf','doc','docx','txt','png','jpg','jpeg','gif','webp'];
+
+  function noteFileSize(n) {
+    return n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.round(n / 1024) + 'KB';
+  }
+
+  function setNoteFile(file) {
+    if (!file) return;
+    // 퇴짜 놓을 때는 input 도 비운다. 안 비우면 고르기 창으로 들어온 파일이
+    // 화면에는 안 보이는 채로 input 에 남아 제출될 때 딸려 올라간다.
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (NOTE_FILE_EXT.indexOf(ext) < 0) {
+      resetNoteFile();
+      noteFileWarn('이 형식은 올릴 수 없습니다 — PDF, Word, 이미지만 됩니다');
+      return;
+    }
+    if (file.size > NOTE_FILE_MAX) {
+      resetNoteFile();
+      noteFileWarn('파일이 너무 큽니다 (' + noteFileSize(file.size) + ') — 20MB 까지 올릴 수 있습니다');
+      return;
+    }
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('note-file-input').files = dt.files;
+    } catch (e) {
+      resetNoteFile();
+      noteFileWarn('이 브라우저에서는 끌어다 놓기가 안 됩니다. 눌러서 골라 주세요');
+      return;
+    }
+    document.getElementById('note-file-zone').classList.add('has-file');
+    document.getElementById('note-file-label').textContent =
+      '📎 ' + file.name + ' (' + noteFileSize(file.size) + ')';
+    const st = document.getElementById('note-modal-status');
+    if (st.dataset.kind === 'file') st.style.display = 'none';
+  }
+
+  function noteFileWarn(msg) {
+    const st = document.getElementById('note-modal-status');
+    st.dataset.kind = 'file';
+    st.style.cssText = 'display:block;color:#c0392b;';
+    st.textContent = msg;
+  }
+
+  function resetNoteFile() {
+    const inp = document.getElementById('note-file-input');
+    inp.value = '';
+    document.getElementById('note-file-zone').classList.remove('has-file', 'is-drag');
+    document.getElementById('note-file-label').textContent = '클릭하여 파일 선택';
+  }
+
+  // 글자를 끌어 오는 것과 섞이지 않게 파일일 때만 가로챈다
+  function noteHasFiles(e) {
+    const t = e.dataTransfer && e.dataTransfer.types;
+    return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0;
+  }
+
+  function noteDragOver(e) {
+    if (!noteHasFiles(e)) return;
+    e.preventDefault();
+    document.getElementById('note-file-zone').classList.add('is-drag');
+  }
+
+  function noteDragLeave(e) {
+    // 창 안쪽을 옮겨 다니는 동안에는 꺼지지 않게, 정말 밖으로 나갔는지 본다
+    const box = document.getElementById('note-modal-box');
+    if (e.relatedTarget && box.contains(e.relatedTarget)) return;
+    document.getElementById('note-file-zone').classList.remove('is-drag');
+  }
+
+  function noteDrop(e) {
+    if (!noteHasFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();   // 상자와 덮개에 다 걸려 있으니 한 번만 받는다
+    document.getElementById('note-file-zone').classList.remove('is-drag');
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) setNoteFile(f);
+  }
+
+  // 캡처한 그림은 이름이 없거나 image.png 로 오므로 알아볼 이름을 붙여 준다
+  function noteNameImage(f) {
+    if (f.name && f.name !== 'image.png' && /\.[a-z0-9]+$/i.test(f.name)) return f;
+    const ext = (f.type.split('/')[1] || 'png').toLowerCase().replace('jpeg', 'jpg');
+    try {
+      return new File([f], '붙여넣은-이미지-' + Date.now() + '.' + ext, { type: f.type });
+    } catch (e) {
+      return f;   // 옛 브라우저. 이름은 못 바꿔도 올리는 것은 된다
+    }
+  }
+
+  // ── 저장 ──
+  async function submitNote() {
+    if (!ctx) return;
+    const noteText = document.getElementById('note-text-input').value.trim();
+    const file = document.getElementById('note-file-input').files[0];
+    if (!noteText && !file) {
+      alert('노트 내용이나 파일 중 하나는 입력해주세요.');
+      return;
+    }
+
+    const btn = document.getElementById('note-ok-btn');
+    const statusEl = document.getElementById('note-modal-status');
+    btn.disabled = true;
+    btn.textContent = '제출 중...';
+    statusEl.style.display = 'none';
+
+    try {
+      let filePath = (ctx.existing && ctx.existing.file_path) || null;
+      let fileName = (ctx.existing && ctx.existing.file_name) || null;
+      let fileSize = (ctx.existing && ctx.existing.file_size) || null;
+
+      if (file) {
+        statusEl.style.cssText = 'display:block;color:#888;';
+        statusEl.textContent = '파일 업로드 중...';
+        const ext = file.name.split('.').pop();
+        const uniqueName = user.id + '/' + Date.now() + '.' + ext;
+        const { error: upErr } = await supabaseClient.storage
+          .from('submission-files')
+          .upload(uniqueName, file, { upsert: true });
+        if (upErr) throw upErr;
+        filePath = uniqueName;
+        fileName = file.name;
+        fileSize = file.size;
+      }
+
+      const payload = {
+        user_id:    user.id,
+        course_id:  COURSE_ID,
+        type:       ctx.type,
+        note_text:  noteText || null,
+        file_path:  filePath,
+        file_name:  fileName,
+        file_size:  fileSize,
+        status:     'pending',
+        updated_at: new Date().toISOString(),
+      };
+      if (ctx.type === 'lecture') {
+        payload.lesson_id    = ctx.lessonId;
+        payload.lesson_num   = ctx.lessonNum;
+        payload.lesson_title = ctx.lessonTitle;
+      } else {
+        payload.week_number    = ctx.weekNum;
+        payload.textbook_id    = ctx.textbookId;
+        payload.textbook_title = ctx.textbookTitle;
+        payload.chapter_id     = ctx.chapterId;
+        payload.chapter_no     = ctx.chapterNo;
+      }
+
+      if (ctx.existing) {
+        // 반려된 노트를 다시 내면 검토 대기로 되돌린다
+        // (관리자 메모는 남겨 두어 무엇을 고쳐야 했는지 검토자가 함께 본다)
+        if (ctx.existing.status === 'rejected') {
+          payload.reviewed_at = null;
+          payload.reviewed_by = null;
+        }
+        const { error } = await supabaseClient.from('submissions')
+          .update(payload).eq('id', ctx.existing.id);
+        if (error) throw error;
+      } else {
+        payload.created_at = new Date().toISOString();
+        const { error } = await supabaseClient.from('submissions').insert(payload);
+        if (error) throw error;
+      }
+
+      await reloadSubmissions();
+      render();
+      closeNoteModal();
+      alert('제출이 완료되었습니다. 관리자 승인 후 수강 완료로 처리됩니다.');
+    } catch (err) {
+      statusEl.style.cssText = 'display:block;color:#e53e3e;';
+      statusEl.textContent = '오류: ' + err.message;
+      btn.disabled = false;
+      btn.textContent = '다시 시도';
+    }
+  }
+
+  // ── 누르는 자리 ──
+  // 표를 다시 그려도 그대로 듣게, 하나하나 매달지 않고 문서에서 받는다
+  document.addEventListener('click', function (e) {
+    if (!CAN_SUBMIT || !e.target.closest) return;
+    const ch = e.target.closest('[data-chid]');
+    if (ch) {
+      const wk = parseInt(ch.dataset.chwk, 10);
+      const book = bookMap[wk];
+      const chap = book && (book.textbook_chapters || []).filter(c => String(c.id) === ch.dataset.chid)[0];
+      closeChModal();
+      if (book && chap) openReadingNote(wk, book, chap);
+      return;
+    }
+    const lec = e.target.closest('[data-ln]');
+    if (lec) { openLectureNote(parseInt(lec.dataset.ln, 10)); return; }
+    const bk = e.target.closest('[data-bwk]');
+    if (bk) { openBookNote(parseInt(bk.dataset.bwk, 10)); return; }
+  });
+
+  document.getElementById('note-close-x').addEventListener('click', closeNoteModal);
+  document.getElementById('note-cancel-btn').addEventListener('click', closeNoteModal);
+  document.getElementById('note-ok-btn').addEventListener('click', submitNote);
+  document.getElementById('gc-ch-close').addEventListener('click', closeChModal);
+  document.getElementById('note-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeNoteModal();
+  });
+  document.getElementById('gc-ch-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeChModal();
+  });
+  document.getElementById('note-file-zone').addEventListener('click', function () {
+    document.getElementById('note-file-input').click();
+  });
+  document.getElementById('note-file-input').addEventListener('change', function () {
+    if (!this.files[0]) { resetNoteFile(); return; }
+    setNoteFile(this.files[0]);   // 고르기 창으로 들어온 것도 같은 잣대로 따진다
+  });
+  // 상자를 살짝 빗나가 놓아도 브라우저가 그 파일로 넘어가 버리지 않게 덮개에도 건다
+  ['note-modal', 'note-modal-box'].forEach(id => {
+    const t = document.getElementById(id);
+    t.addEventListener('dragover', noteDragOver);
+    t.addEventListener('dragleave', noteDragLeave);
+    t.addEventListener('drop', noteDrop);
+  });
+  // 붙여넣기 — 그림이 들어 있을 때만 가로챈다. 글만 들어 있으면 본문 칸에 그대로 붙게 둔다
+  document.addEventListener('paste', function (e) {
+    if (!document.getElementById('note-modal').classList.contains('open')) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].kind !== 'file') continue;
+      const f = items[i].getAsFile();
+      if (!f || f.type.indexOf('image/') !== 0) continue;
+      e.preventDefault();
+      setNoteFile(noteNameImage(f));
+      return;
+    }
+  });
 
   function escHtml(s) {
     return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
