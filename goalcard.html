@@ -427,8 +427,13 @@ table.gc-grid thead th { background:#f4f6f7; font-size:12px; font-weight:800; co
   /* 주차 묶음이 페이지 경계에서 잘리지 않게 */
   .gc-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .gc-table { page-break-inside: auto; }
-  /* 여백을 줄여 장수를 아낀다 */
-  @page { margin: 10mm 8mm; }
+  /* 요일이 일곱 칸이라 세로로는 토요일·필독서가 잘린다. 가로로 뽑는다.
+     용지 크기(A4·레터)는 쓰는 사람 설정을 그대로 둔다. */
+  @page { size: landscape; margin: 8mm; }
+  /* 화면에서는 가로로 밀어 보게 최소 너비를 두지만, 종이에서는 밀 수가 없다.
+     최소 너비를 풀어 레터처럼 좁은 용지에서도 필독서 칸까지 들어가게 한다. */
+  .gc-grid-wrap { overflow: visible; }
+  table.gc-grid { min-width: 0; }
 }
 
 @media (max-width: 640px) {
