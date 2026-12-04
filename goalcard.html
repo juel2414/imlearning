@@ -87,7 +87,25 @@ body {
   flex: 1;
   min-width: 140px;
 }
-.gc-stat-icon { font-size: 20px; }
+/* 통계 카드 아이콘 — 이모지 대신 선으로 그린 그림을 쓴다.
+   선은 글자색을 따르므로 종이에서 바탕이 빠져도 그대로 남는다. */
+.gc-stat-ico {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.gc-stat-ico svg { width: 20px; height: 20px; display: block; }
+.gc-ico-approved { background:#e8f6f0; color:#2D9B6F; }
+.gc-ico-pending  { background:#fdf4e3; color:#D97706; }
+.gc-ico-rejected { background:#fcecec; color:#DC2626; }
+.gc-ico-none     { background:#eef1f5; color:#64748B; }
+.gc-ico-reading  { background:#e9f0fa; color:#3B6FB6; }
 .gc-stat-val { font-size: 22px; font-weight: 900; color: #111; }
 .gc-stat-lbl { font-size: 11px; color: #888; margin-top: 2px; }
 
@@ -380,6 +398,22 @@ table.gc-grid thead th { background:#f4f6f7; font-size:12px; font-weight:800; co
   .gc-hover-hint { display: none !important; }
   /* 범례 색칩이 인쇄에서 하얗게 날아가 글자만 남던 것을 막는다 */
   .gc-legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 0.5pt solid rgba(0,0,0,.25); }
+  /* 체크 표시가 종이에서 흐려지던 것을 잡는다.
+     흰 글자를 진한 글자로 뒤집어, 바탕색이 빠져도 표시가 그대로 남게 한다. */
+  .gc-item .mk {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    width: 13px; height: 13px; font-size: 10px; font-weight: 900;
+    background: #fff !important; border: 0.8pt solid #aab1b6; color: #333 !important;
+  }
+  .gc-item.s-approved .mk { background:#d5efe3 !important; border-color:#1d7a55; color:#0d5a3c !important; }
+  .gc-item.s-pending  .mk { background:#fbefcd !important; border-color:#a16207; color:#7a4a05 !important; }
+  .gc-item.s-rejected .mk { background:#fbdcdc !important; border-color:#b91c1c; color:#951414 !important; }
+  .gc-item.s-approved, .gc-item.s-rejected {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* 강의명도 종이에서는 또렷하게 */
+  .gc-item .nm { color:#111 !important; }
+  .gc-item.s-none .nm { color:#6b7378 !important; }
   /* 주차 묶음이 페이지 경계에서 잘리지 않게 */
   .gc-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .gc-table { page-break-inside: auto; }
@@ -432,11 +466,11 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
 
   <!-- 통계 -->
   <div class="gc-stats" id="gc-stats">
-    <div class="gc-stat-card"><span class="gc-stat-icon">✅</span><div><div class="gc-stat-val" id="stat-approved">-</div><div class="gc-stat-lbl">완료 (승인됨)</div></div></div>
-    <div class="gc-stat-card"><span class="gc-stat-icon">⏳</span><div><div class="gc-stat-val" id="stat-pending">-</div><div class="gc-stat-lbl">승인 대기중</div></div></div>
-    <div class="gc-stat-card"><span class="gc-stat-icon">↩️</span><div><div class="gc-stat-val" id="stat-rejected">-</div><div class="gc-stat-lbl">반려 (재제출 필요)</div></div></div>
-    <div class="gc-stat-card"><span class="gc-stat-icon">✏️</span><div><div class="gc-stat-val" id="stat-none">-</div><div class="gc-stat-lbl">미제출</div></div></div>
-    <div class="gc-stat-card"><span class="gc-stat-icon">📖</span><div><div class="gc-stat-val" id="stat-reading">-</div><div class="gc-stat-lbl">독서노트</div></div></div>
+    <div class="gc-stat-card"><span class="gc-stat-ico gc-ico-approved" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.6 2.6L16 9.5"/></svg></span><div><div class="gc-stat-val" id="stat-approved">-</div><div class="gc-stat-lbl">완료 (승인됨)</div></div></div>
+    <div class="gc-stat-card"><span class="gc-stat-ico gc-ico-pending" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.3V12l3.3 2"/></svg></span><div><div class="gc-stat-val" id="stat-pending">-</div><div class="gc-stat-lbl">승인 대기중</div></div></div>
+    <div class="gc-stat-card"><span class="gc-stat-ico gc-ico-rejected" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9h10a4.75 4.75 0 0 1 0 9.5H9"/><path d="M8 5.5L4.5 9 8 12.5"/></svg></span><div><div class="gc-stat-val" id="stat-rejected">-</div><div class="gc-stat-lbl">반려 (재제출 필요)</div></div></div>
+    <div class="gc-stat-card"><span class="gc-stat-ico gc-ico-none" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5H7.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V8z"/><path d="M13 3.5V8h4.5"/></svg></span><div><div class="gc-stat-val" id="stat-none">-</div><div class="gc-stat-lbl">미제출</div></div></div>
+    <div class="gc-stat-card"><span class="gc-stat-ico gc-ico-reading" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5v13"/><path d="M3 17.5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><div><div class="gc-stat-val" id="stat-reading">-</div><div class="gc-stat-lbl">독서노트</div></div></div>
   </div>
 
   <div class="gc-overview" id="gc-overview"></div>
@@ -672,7 +706,7 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
   // 승인되어야 비로소 '완료'다. 제출만 한 상태는 '승인 대기중'.
   function statusLabel(status) {
     if (status === 'approved') return { cls: 'badge-approved', text: '✓ 완료' };
-    if (status === 'pending')  return { cls: 'badge-pending',  text: '⏳ 승인 대기중' };
+    if (status === 'pending')  return { cls: 'badge-pending',  text: '… 승인 대기중' };
     if (status === 'rejected') return { cls: 'badge-rejected', text: '✗ 반려 — 재제출 필요' };
     return { cls: 'badge-none', text: '— 미제출' };
   }
@@ -738,7 +772,7 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
   const totalLessons = lessons.length;
   const pct = n => totalLessons ? (n / totalLessons * 100) : 0;
   const donePct = Math.round(pct(approved));
-  const MARK = { approved: '✓', pending: '⏳', rejected: '✕', none: '' };
+  const MARK = { approved: '✓', pending: '…', rejected: '✕', none: '' };
 
   const gridRows = sections.map(sec => {
     const wn   = weekNum(sec.title);
@@ -773,7 +807,7 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
 
     const chTotal = book ? (book.textbook_chapters || []).length : 0;
     const chDone  = book ? (readingCount[book.id]?.approved || 0) : 0;
-    const bookMark = bookStatus === 'approved' ? '✓ ' : bookStatus === 'pending' ? '⏳ ' : bookStatus === 'rejected' ? '✕ ' : '';
+    const bookMark = bookStatus === 'approved' ? '✓ ' : bookStatus === 'pending' ? '… ' : bookStatus === 'rejected' ? '✕ ' : '';
     const bookCell = book
       ? `<span style="color:${chTotal && chDone === chTotal ? '#2D9B6F' : '#888'};font-weight:700;">${bookMark}</span>${escHtml(book.title)}`
         + (chTotal ? `<div style="color:#98a0a6;font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums;">${chDone}/${chTotal}장</div>` : '')
