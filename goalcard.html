@@ -35,6 +35,16 @@ body {
   color: #111;
   letter-spacing: -0.5px;
 }
+/* 제목 앞 그림 — 이모지는 종이에서 흐려지고 기기마다 다르게 보인다 */
+.gc-title-ico {
+  color: #2D9B6F;
+  display: inline-flex;
+  vertical-align: -4px;
+  margin-right: 7px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.gc-title-ico svg { width: 22px; height: 22px; display: block; }
 .gc-subtitle {
   font-size: 13px;
   color: #888;
@@ -455,7 +465,7 @@ html.gc-embed .gc-wrap { padding-top: 0; margin-top: 0; }
 <div class="gc-wrap">
   <div class="gc-header">
     <div>
-      <div class="gc-title">📋 CBUP 골카드</div>
+      <div class="gc-title"><span class="gc-title-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1z"/><path d="M16 5.3h2.5A1.5 1.5 0 0 1 20 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6.8a1.5 1.5 0 0 1 1.5-1.5H8"/><path d="M8.6 13.2l2.2 2.2 4.6-4.6"/></svg></span>CBUP 골카드</div>
       <div class="gc-subtitle" id="gc-course-name">CBUP 4세대 수료과정 진도 현황</div>
     </div>
     <div class="gc-actions">
